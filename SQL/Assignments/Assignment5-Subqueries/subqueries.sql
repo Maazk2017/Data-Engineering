@@ -33,5 +33,23 @@ FROM (SELECT oi.order_id, COUNT(oi.item_id) count_items_per_order FROM sales.ord
 -- 5.5
 
 -- 5.6 - Use CROSS APPLY to return the top 3 most recent orders for each customer. Show customer_id, first_name, order_id, and order_date.
+SELECT c.customer_id, c.first_name, o.order_id, o.order_date
+FROM sales.customers c
+CROSS APPLY (
+    SELECT TOP 3 order_id, order_date
+    FROM sales.orders ord
+    WHERE ord.customer_id = c.customer_id
+    ORDER BY order_date DESC
+) o;
+
 
 -- 5.7 - Think About It: = ANY (subquery) is functionally identical to IN (subquery). Given that, when would you choose ANY over IN, and when would you choose ALL? What business question naturally maps to ALL that cannot be expressed cleanly with IN?
+/*
+IN is usually used with and works with = operator
+ANY is used with operators like > < >= <=
+
+use ANY when task need to be fulfilled on any specificed condition out of the presented one
+use ALL when task need to be fulfilled on all the specificed condition
+
+IN cannot check < > >= <= ALL can so use all in that case otherwise use IN
+*/
